@@ -58,6 +58,7 @@ tests/test-deal.js      Node tests for the dealing algorithm (no dependencies)
 tests/ui-test.js        Playwright browser test + screenshots
 scripts/make-pdf.js     renders the Quick Start guide to PDF (the guide ships with the paid package)
 scripts/make-listing-images.js  makes the 10 Etsy listing images (Playwright)
+scripts/make-listing-video.js   makes the short Etsy listing video (Playwright)
 build.bat               builds dist/Chore-Deal-v<version>.zip (Windows)
 ```
 
