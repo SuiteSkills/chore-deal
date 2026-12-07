@@ -44,11 +44,15 @@ Any web browser on Windows, Mac, Chromebook, iPhone, iPad or Android.
 
 *This is a digital download. Nothing ships.*
 
-Made by The Victorian Curator.
+Because this is a digital product, all sales are final. If anything doesn't work, message me and I'll help.
+
+Made by SuiteSkills.
 
 ## Gumroad settings
 
 - Product type: **Digital product**
+- Store: **SuiteSkills** (suiteskills.gumroad.com/l/chore-deal)
+- Refund policy: **Specify a refund policy for this product** on, Refund period **No refunds allowed**, fine print: "This is a digital product, so all sales are final. If anything doesn't work, message me and I'll help."
 - Content: upload `dist\Chore-Deal-v1.0.0.zip`
 - Cover image: `marketing\gumroad\gumroad-cover.png` (2560 × 1440, 16:9; Gumroad asks for at least 1280 × 720). Add the Etsy listing images and the video from `marketing\listing-video\` after it as extra cover slides if you like.
 - Thumbnail: `marketing\gumroad\gumroad-thumbnail.png` (1200 × 1200 square). It shows in Gumroad Discover and buyers' libraries.
