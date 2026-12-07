@@ -1,0 +1,9 @@
+dist/
+node_modules/
+package-lock.json
+*.log
+.claude/settings.local.json
+
+# Paid-package extras and local build notes: not published
+docs/
+CLAUDE.md

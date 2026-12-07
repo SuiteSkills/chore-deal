@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chore Deal</title>
+<meta name="description" content="Fair, rotating chores for the whole family.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='4' width='40' height='56' rx='7' fill='%23ffffff' stroke='%232f4bd8' stroke-width='4'/%3E%3Cpath d='M21 33l8 8 15-17' fill='none' stroke='%23e0472b' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --ink:#1f2433; --muted:#5b6275; --line:#e2e5ee; --soft:#f4f5f9; --card:#ffffff;
+  --cobalt:#2f4bd8; --accent:#2f4bd8; --daily:#e0472b; --weekly:#2f4bd8; --monthly:#9a37a8;
+  --danger:#c62828; --ok:#12805c; --shadow:0 1px 2px rgba(20,24,40,.06),0 4px 12px rgba(20,24,40,.08);
+  --head:"Fredoka","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --tint-a:.07;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14161d; --ink:#eceef5; --muted:#a6acbd; --line:#2d3142; --soft:#1b1e28; --card:#20232f;
+    --accent:#8b9dff; --daily:#ff7356; --weekly:#8b9dff; --monthly:#d27ae0; --danger:#ff6b6b; --ok:#4fd1a1;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.35); --tint-a:.13;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;overflow-x:hidden}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.2;margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header band */
+header.band{background:var(--cobalt);color:#fff;padding:18px 16px 0}
+.band-in{max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.brand h1{font-size:30px;letter-spacing:.2px}
+.brand p{margin:2px 0 0;opacity:.9;font-size:15px}
+nav.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-family:var(--head);font-weight:500;font-size:16px;white-space:nowrap}
+.tab:hover{background:rgba(255,255,255,.26)}
+.tab[aria-current="page"]{background:var(--bg);color:var(--accent)}
+.tab:focus-visible{outline:3px solid #ffd54a;outline-offset:-3px}
+.tab .short{display:none}
+@media (max-width:440px){
+  header.band{padding:14px 10px 0}
+  .brand h1{font-size:25px}.brand p{font-size:14px}
+  nav.tabs{gap:3px}
+  .tab{flex:1 1 0;padding:8px 2px;font-size:14px;min-width:0}
+  .tab .long{display:none}.tab .short{display:inline}
+}
+
+main:focus{outline:none}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+@media (max-width:440px){main{padding:14px 10px 32px}}
+footer.foot{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:14px;text-align:center}
+
+/* Buttons and inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;text-decoration:none;font-size:16px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:var(--line)}
+.btn.armed{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=number],select,textarea{min-height:44px;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);width:100%;min-width:0}
+input:focus,select:focus{border-color:var(--accent);outline:none}
+label.fl{display:block;font-weight:700;font-size:14px;color:var(--muted);margin-bottom:4px}
+
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.note{color:var(--muted);font-size:15px}
+.note p{margin:.3em 0}
+.banner{border-radius:14px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner.sample{background:rgba(201,138,0,.12);border:1px solid rgba(201,138,0,.4)}
+.banner.warn{background:rgba(198,40,40,.1);border:1px solid rgba(198,40,40,.45)}
+.banner p{margin:0;flex:1 1 260px}
+h2.sec{font-size:22px;margin:4px 0 12px}
+
+/* Week bar */
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:18px}
+.bar.draft{border:2px dashed var(--accent)}
+.bar h2{font-size:21px}
+.bar .sub{color:var(--muted);font-size:15px;margin-top:2px}
+.bar .acts{display:flex;flex-wrap:wrap;gap:8px}
+.copybox{margin:-6px 0 18px}
+.copybox textarea{min-height:180px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+
+/* Hands */
+.hands{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px;align-items:start}
+.hand{border-radius:18px;padding:14px;background:rgba(var(--mrgb),var(--tint-a));border:1px solid rgba(var(--mrgb),.25)}
+.hand-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;background:rgb(var(--mrgb));color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:600;font-size:19px}
+.dot.sm{width:34px;height:34px;font-size:16px}
+.hand-head h3{font-size:20px;overflow-wrap:anywhere}
+.hand-head .cnt{color:var(--muted);font-size:14px;font-weight:700}
+.hand.unassigned{--mrgb:128,128,128}
+.hand.unassigned .why{font-size:14px;color:var(--muted);margin:-4px 0 10px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.empty-hand{color:var(--muted);font-size:15px;padding:6px 2px}
+
+.card{position:relative;display:flex;gap:12px;align-items:flex-start;min-height:64px;padding:12px 34px 12px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card.static{cursor:default}
+.card input{position:absolute;opacity:0;width:1px;height:1px}
+.card .box{flex:none;width:28px;height:28px;border-radius:8px;border:2.5px solid var(--muted);display:flex;align-items:center;justify-content:center;margin-top:1px;background:var(--bg)}
+.card input:checked + .box{background:var(--ok);border-color:var(--ok)}
+.card input:checked + .box::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translate(0,-2px) rotate(45deg)}
+.card input:focus-visible + .box{outline:3px solid var(--accent);outline-offset:2px}
+.card input:disabled + .box{border-style:dashed;opacity:.55}
+.card.isdraft{cursor:default}
+.cbody{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cname{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.freq{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.f-daily .freq,.f-daily .pip{color:var(--daily)}
+.f-weekly .freq,.f-weekly .pip{color:var(--weekly)}
+.f-monthly .freq,.f-monthly .pip{color:var(--monthly)}
+.pip{position:absolute;top:7px;right:10px;font-family:var(--head);font-weight:600;font-size:15px;line-height:1}
+.pip::after{content:"";display:block;width:7px;height:7px;margin:3px auto 0;border-radius:50%;background:currentColor}
+.rep{font-size:13px;color:var(--muted);font-style:italic}
+.card.done .cname{text-decoration:line-through;color:var(--muted)}
+.card.done{opacity:.72}
+
+.deal .card{animation:dealt .42s cubic-bezier(.2,.8,.3,1.1) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes dealt{from{opacity:0;transform:translate(-40px,-26px) rotate(-9deg) scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.deal .card{animation:none}}
+
+.emptystate{text-align:center;padding:40px 16px;border:2px dashed var(--line);border-radius:18px}
+.emptystate h2{font-size:24px;margin-bottom:8px}
+.emptystate p{color:var(--muted);margin:0 0 16px}
+
+/* Family and chores rows */
+.rows{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.row{display:grid;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.row.member{grid-template-columns:auto minmax(0,1fr) 90px auto auto}
+.tag{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.row.chore{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 80px minmax(0,1fr) auto}
+.row .mini{display:none}
+@media (max-width:720px){
+  .row.chore{grid-template-columns:1fr 1fr;}
+  .row.chore .c-name{grid-column:1 / -1}
+  .row.chore .mini{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:2px}
+  .row.chore .c-rm{align-self:end;justify-self:end}
+}
+@media (max-width:480px){
+  .row.member{grid-template-columns:auto minmax(0,1fr) 76px;}
+  .row.member .tag{grid-column:2}
+  .row.member .m-rm{grid-column:3;justify-self:end}
+}
+.colhead{display:grid;gap:10px;padding:0 13px;font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.colhead.chore{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 80px minmax(0,1fr) 94px}
+@media (max-width:720px){.colhead.chore{display:none}}
+.addform{display:grid;gap:10px;align-items:end}
+.addform.member{grid-template-columns:minmax(0,1fr) 110px auto}
+.addform.chore{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 90px minmax(0,1fr) auto}
+@media (max-width:720px){.addform.chore{grid-template-columns:1fr 1fr}.addform.chore .a-name,.addform.chore .a-btn{grid-column:1 / -1}}
+@media (max-width:480px){.addform.member{grid-template-columns:1fr 90px}.addform.member .a-btn{grid-column:1 / -1}}
+.formerr{color:var(--danger);font-weight:700;font-size:14px;margin:8px 0 0;min-height:0}
+
+/* Rotation */
+.scroller{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-bottom:22px;-webkit-overflow-scrolling:touch}
+table.rot{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+table.rot th,table.rot td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.rot thead th{background:var(--soft);font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);white-space:nowrap}
+table.rot tbody th{font-weight:700;min-width:150px;position:sticky;left:0;background:var(--bg)}
+table.rot tr:last-child td,table.rot tr:last-child th{border-bottom:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:999px;background:rgba(var(--mrgb),.15);font-weight:700;font-size:14px;white-space:nowrap}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:rgb(var(--mrgb))}
+.chip.none{--mrgb:128,128,128;color:var(--muted);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(70px,140px) 1fr 44px;gap:10px;align-items:center}
+.barrow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:22px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:rgb(var(--mrgb))}
+.barrow .n{font-weight:800;text-align:right}
+
+/* Setup */
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.panel h3{font-size:19px;margin-bottom:8px}
+.panel .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.restore-ok{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:2px solid var(--accent)}
+
+/* Print sheet: hidden on screen */
+#printSheet{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;color:#000}
+  body > *:not(#printSheet){display:none!important}
+  #printSheet{display:block;font-family:var(--body);color:#000;font-size:12pt}
+  #printSheet *{color:#000!important;background:transparent!important}
+  #printSheet h1{font-size:22pt;margin:0}
+  #printSheet .pdates{font-size:13pt;margin:2px 0 12px}
+  #printSheet .pgrid{columns:2;column-gap:10mm}
+  #printSheet .pperson{break-inside:avoid;border:1.5pt solid #000;border-radius:8px;padding:8px 10px;margin:0 0 8px}
+  #printSheet h2{font-size:15pt;margin:0 0 4px;border-bottom:1pt solid #000;padding-bottom:3px}
+  #printSheet .pitem{display:flex;gap:8px;align-items:flex-start;padding:3px 0;break-inside:avoid}
+  #printSheet .tick{flex:none;width:13pt;height:13pt;border:1.3pt solid #000;border-radius:2px;margin-top:1pt}
+  #printSheet .ptxt{flex:1}
+  #printSheet .pf{font-size:9pt;text-transform:uppercase;letter-spacing:.3px}
+  #printSheet .days{display:flex;gap:3pt;margin-top:2pt}
+  #printSheet .day{display:flex;flex-direction:column;align-items:center;font-size:7.5pt;font-weight:700}
+  #printSheet .day i{display:block;width:11pt;height:11pt;border:1pt solid #000;border-radius:2px;margin-top:1pt}
+  #printSheet .pfoot{font-size:9pt;margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="band-in">
+    <div class="brand">
+      <svg width="40" height="44" viewBox="0 0 64 70" aria-hidden="true"><rect x="10" y="8" width="38" height="54" rx="7" fill="#fff" opacity=".35" transform="rotate(-12 29 35)"/><rect x="16" y="6" width="38" height="56" rx="7" fill="#fff"/><path d="M24 34l7 7 14-16" fill="none" stroke="#e0472b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <h1>Chore Deal</h1>
+        <p>Fair, rotating chores for the whole family</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab" href="#week" data-tab="week"><span class="long">This week</span><span class="short">Week</span></a>
+      <a class="tab" href="#family" data-tab="family">Family</a>
+      <a class="tab" href="#chores" data-tab="chores">Chores</a>
+      <a class="tab" href="#rotation" data-tab="rotation">Rotation</a>
+      <a class="tab" href="#setup" data-tab="setup">Setup</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="foot" id="foot"></footer>
+<div id="printSheet" aria-hidden="true"></div>
+<input type="file" id="restoreFile" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true">
+
+<script>
+/* =====================================================================
+   DEAL ENGINE: START
+   Pure functions, no DOM. tests/test-deal.js loads this block in Node.
+   ===================================================================== */
+var ChoreEngine = (function () {
+  'use strict';
+  var FREQS = ['daily', 'weekly', 'monthly'];
+  var AGES = [0, 6, 8, 10, 13, 16, 18];
+  var EFFORT = { daily: 3, weekly: 1, monthly: 1 };
+  var TRIALS = 400;
+  var MAX_WEEKS = 52;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  // Local dates only, as YYYY-MM-DD. Never toISOString (it shifts to UTC).
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseYmd(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
+    return d;
+  }
+  function addDays(s, n) { var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+  function daysBetween(a, b) { // b minus a, in whole days (DST safe)
+    var da = parseYmd(a), db = parseYmd(b);
+    return Math.round((Date.UTC(db.getFullYear(), db.getMonth(), db.getDate()) -
+      Date.UTC(da.getFullYear(), da.getMonth(), da.getDate())) / 864e5);
+  }
+  // A week starts the day after the deal day. On the deal day itself, the due week starts tomorrow.
+  function dueWeekStart(today, dealDay) {
+    var dow = parseYmd(today).getDay();
+    if (dow === dealDay) return addDays(today, 1);
+    var startDow = (dealDay + 1) % 7;
+    return addDays(today, -((dow - startDow + 7) % 7));
+  }
+  function isFirstWeekOfMonth(start) { return parseYmd(start).getDate() <= 7; }
+
+  function buildJobs(chores, start) {
+    var first = isFirstWeekOfMonth(start), jobs = [];
+    chores.forEach(function (c) {
+      if (c.freq === 'monthly' && !first) return;
+      var q = Math.max(1, Math.min(20, parseInt(c.qty, 10) || 1));
+      for (var u = 0; u < q; u++) {
+        jobs.push({ choreId: c.id, name: q > 1 ? c.name + ' #' + (u + 1) : c.name, unit: u,
+          freq: c.freq, minAge: +c.minAge || 0 });
+      }
+    });
+    return jobs;
+  }
+
+  // weeksAgo[memberId|choreId] = how many weeks ago they last had it (weeks before `start` only).
+  function lastDone(weeks, start) {
+    var h = {};
+    (weeks || []).forEach(function (w) {
+      if (!(w.start < start)) return;
+      var ago = Math.max(1, Math.round(daysBetween(w.start, start) / 7));
+      (w.items || []).forEach(function (it) {
+        if (!it.memberId) return;
+        var k = it.memberId + '|' + it.choreId;
+        if (h[k] === undefined || ago < h[k]) h[k] = ago;
+      });
+    });
+    return h;
+  }
+
+  function spread(arr) { return arr.length ? Math.max.apply(null, arr) - Math.min.apply(null, arr) : 0; }
+
+  /* deal({members, chores, weeks, settings, start, rng?, trials?})
+     -> { start, items:[{choreId,name,unit,freq,memberId,who,done,repeat}], score, repeats, unassigned } */
+  function deal(o) {
+    var members = o.members || [], chores = o.chores || [], start = o.start;
+    var rng = o.rng || Math.random, trials = o.trials || TRIALS;
+    var gap = (o.settings && o.settings.gap) || 3;
+    var jobs = buildJobs(chores, start);
+    var hist = lastDone(o.weeks, start);
+    var ageOf = function (m) { return +m.age || 0; };
+    var elig = jobs.map(function (j) { return members.filter(function (m) { return ageOf(m) >= j.minAge; }); });
+    var active = members.filter(function (m) { return jobs.some(function (j) { return ageOf(m) >= j.minAge; }); });
+    var best = null;
+
+    for (var t = 0; t < trials; t++) {
+      var count = {}, eff = {}, has = {};
+      members.forEach(function (m) { count[m.id] = 0; eff[m.id] = 0; has[m.id] = {}; });
+      var order = jobs.map(function (j, i) { return { i: i, r: rng() }; });
+      order.sort(function (a, b) { return (elig[a.i].length - elig[b.i].length) || (a.r - b.r); });
+      var assign = [], rep = [], viol = 0, twice = 0;
+      for (var x = 0; x < order.length; x++) {
+        var i = order[x].i, j = jobs[i], el = elig[i];
+        assign[i] = null; rep[i] = false;
+        if (!el.length) continue;
+        var bm = null, bk = Infinity, bp = 0;
+        for (var y = 0; y < el.length; y++) {
+          var m = el[y];
+          var wa = hist[m.id + '|' + j.choreId];
+          var pen = (wa !== undefined && wa < gap) ? gap - wa : 0;
+          var key = count[m.id] * 10 + pen * 4 + (has[m.id][j.choreId] ? 6 : 0) + eff[m.id] * 0.3 + rng() * 3;
+          if (key < bk) { bk = key; bm = m; bp = pen; }
+        }
+        if (bp > 0) { viol++; rep[i] = true; }
+        if (has[bm.id][j.choreId]) twice++;
+        assign[i] = bm; count[bm.id]++; eff[bm.id] += EFFORT[j.freq] || 1; has[bm.id][j.choreId] = true;
+      }
+      var score = spread(active.map(function (m) { return count[m.id]; })) * 1000 + viol * 60 + twice * 30 +
+        spread(active.map(function (m) { return eff[m.id]; }));
+      if (!best || score < best.score) best = { score: score, assign: assign, rep: rep, viol: viol };
+      if (score === 0) break; // cannot do better
+    }
+
+    // Jobs were built in chore-list order, so items come out in that order.
+    var items = jobs.map(function (j, i) {
+      var m = best ? best.assign[i] : null;
+      return { choreId: j.choreId, name: j.name, unit: j.unit, freq: j.freq,
+        memberId: m ? m.id : null, who: m ? m.name : '', done: false, repeat: !!(best && best.rep[i]) };
+    });
+    return { start: start, items: items, score: best ? best.score : 0,
+      repeats: best ? best.viol : 0, unassigned: items.filter(function (it) { return !it.memberId; }).length };
+  }
+
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function clampInt(v, lo, hi, def) { var n = parseInt(v, 10); if (isNaN(n)) return def; return Math.max(lo, Math.min(hi, n)); }
+  function nearestAge(v) {
+    var n = +v || 0, best = 0;
+    AGES.forEach(function (a) { if (a <= n) best = a; });
+    return best;
+  }
+  function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max || 60); }
+
+  // Checks and cleans saved or restored data. Returns null if it isn't Chore Deal data.
+  function normalize(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.members) || !Array.isArray(raw.chores)) return null;
+    var s = raw.settings || {};
+    var out = { version: 1, settings: { day: clampInt(s.day, 0, 6, 5), gap: clampInt(s.gap, 2, 5, 3) },
+      members: [], chores: [], weeks: [], sample: !!raw.sample };
+    var ids = {};
+    raw.members.forEach(function (m) {
+      if (!m || typeof m !== 'object' || !str(m.name)) return;
+      var id = typeof m.id === 'string' && m.id && !ids[m.id] ? m.id : uid('m'); ids[id] = 1;
+      out.members.push({ id: id, name: str(m.name, 40), age: clampInt(m.age, 0, 120, 18), c: clampInt(m.c, 0, 7, -1) });
+    });
+    out.members.forEach(function (m) { if (m.c < 0) m.c = nextColor(out.members); });
+    raw.chores.forEach(function (c) {
+      if (!c || typeof c !== 'object' || !str(c.name)) return;
+      var id = typeof c.id === 'string' && c.id && !ids[c.id] ? c.id : uid('c'); ids[id] = 1;
+      out.chores.push({ id: id, name: str(c.name, 60), freq: FREQS.indexOf(c.freq) >= 0 ? c.freq : 'weekly',
+        qty: clampInt(c.qty, 1, 20, 1), minAge: nearestAge(c.minAge) });
+    });
+    var seen = {};
+    (Array.isArray(raw.weeks) ? raw.weeks : []).forEach(function (w) {
+      if (!w || !parseYmd(w.start) || !Array.isArray(w.items) || seen[w.start]) return;
+      seen[w.start] = 1;
+      out.weeks.push({ start: w.start, items: w.items.filter(function (it) { return it && typeof it === 'object'; }).map(function (it) {
+        return { choreId: str(it.choreId, 40), name: str(it.name, 70) || 'Chore', unit: clampInt(it.unit, 0, 19, 0),
+          freq: FREQS.indexOf(it.freq) >= 0 ? it.freq : 'weekly',
+          memberId: it.memberId ? str(it.memberId, 40) : null, who: str(it.who, 40),
+          done: !!it.done, repeat: !!it.repeat };
+      }) });
+    });
+    out.weeks.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+    if (out.weeks.length > MAX_WEEKS) out.weeks = out.weeks.slice(-MAX_WEEKS);
+    return out;
+  }
+
+  function nextColor(members) {
+    for (var i = 0; i < 8; i++) {
+      if (!members.some(function (m) { return m.c === i; })) return i;
+    }
+    return members.length % 8;
+  }
+
+  function sampleData() {
+    var members = [['Mom', 41], ['Dad', 43], ['Ava', 14], ['Leo', 9]].map(function (x, i) {
+      return { id: 'm' + (i + 1), name: x[0], age: x[1], c: i };
+    });
+    var chores = [
+      ['Wash dishes', 'daily', 1, 8],
+      ['Wipe kitchen counters and table', 'daily', 1, 0],
+      ['Vacuum / clean floors', 'weekly', 1, 8],
+      ['Clean bathroom', 'weekly', 2, 10],
+      ['Fold towels and put away', 'weekly', 1, 0],
+      ['Take out trash and roll it to the curb', 'weekly', 1, 10],
+      ['Dust living areas', 'weekly', 1, 0],
+      ['Mop kitchen floor', 'weekly', 1, 10],
+      ['Wash, dry and fold a load of laundry', 'weekly', 1, 13],
+      ['Clean out the fridge', 'monthly', 1, 13],
+      ['Clean the oven and microwave', 'monthly', 1, 18],
+      ['Change the furnace / AC air filter', 'monthly', 1, 18],
+      ['Wash windows and mirrors', 'monthly', 1, 8]
+    ].map(function (x, i) { return { id: 'c' + (i + 1), name: x[0], freq: x[1], qty: x[2], minAge: x[3] }; });
+    return { version: 1, settings: { day: 5, gap: 3 }, members: members, chores: chores, weeks: [], sample: true };
+  }
+
+  return { FREQS: FREQS, AGES: AGES, MAX_WEEKS: MAX_WEEKS, ymd: ymd, parseYmd: parseYmd, addDays: addDays,
+    daysBetween: daysBetween, dueWeekStart: dueWeekStart, isFirstWeekOfMonth: isFirstWeekOfMonth,
+    buildJobs: buildJobs, lastDone: lastDone, deal: deal, normalize: normalize, nextColor: nextColor,
+    sampleData: sampleData, uid: uid };
+})();
+/* =====================================================================
+   DEAL ENGINE: END
+   ===================================================================== */
+
+/* =====================================================================
+   APP (browser UI)
+   ===================================================================== */
+(function () {
+  'use strict';
+  var E = ChoreEngine;
+  var APP = { name: 'Chore Deal', version: '1.0.0', maker: 'The Victorian Curator' };
+  var KEY = 'choreDeal.data';
+  var COLORS = ['#2f4bd8', '#e0572f', '#12968a', '#a23ab0', '#c98a00', '#3a86cf', '#c2364b', '#6b7d1c'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var FREQ_LABEL = { daily: 'Every day', weekly: 'Once this week', monthly: 'Once this month' };
+  var FREQ_NAME = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' };
+  var AGE_LABEL = { 0: 'Anyone', 6: '6+', 8: '8+', 10: '10+', 13: '13+', 16: '16+', 18: 'Adults only' };
+
+  var main = document.getElementById('main');
+  var storageOK = true;
+  try { localStorage.setItem('__cd_test', '1'); localStorage.removeItem('__cd_test'); } catch (e) { storageOK = false; }
+
+  var state = load();
+  var draft = null;          // { start, items, replacing }
+  var pendingRestore = null; // normalized data waiting for confirmation
+  var dealAnim = true;       // animate cards on the next week render
+  var armTimers = {};
+
+  function load() {
+    if (storageOK) {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) { var n = E.normalize(JSON.parse(raw)); if (n) return n; }
+      } catch (e) { /* fall through to sample */ }
+    }
+    return E.sampleData();
+  }
+  function save() {
+    if (!storageOK) return;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { storageOK = false; render(); }
+  }
+  // Any edit to family, chores or settings: no longer sample, drop the draft, save.
+  function touch() { state.sample = false; draft = null; save(); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rgb(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
+  function memberRgb(id) {
+    var m = state.members.filter(function (x) { return x.id === id; })[0];
+    return m ? rgb(COLORS[m.c % 8]) : '128,128,128';
+  }
+  function initial(name) { var s = String(name || '?').trim(); return s ? s.charAt(0).toUpperCase() : '?'; }
+  function fmt(s) { var d = E.parseYmd(s); return DAY3[d.getDay()] + ' ' + MON3[d.getMonth()] + ' ' + d.getDate(); }
+  function fmtShort(s) { var d = E.parseYmd(s); return MON3[d.getMonth()] + ' ' + d.getDate(); }
+  function range(start) { return fmt(start) + ' – ' + fmt(E.addDays(start, 6)); }
+  function today() { return E.ymd(new Date()); }
+  function dueStart() { return E.dueWeekStart(today(), state.settings.day); }
+  function findWeek(start) { return state.weeks.filter(function (w) { return w.start === start; })[0] || null; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function ageOptions(sel) {
+    return E.AGES.map(function (a) { return '<option value="' + a + '"' + (a === sel ? ' selected' : '') + '>' + AGE_LABEL[a] + '</option>'; }).join('');
+  }
+  function freqOptions(sel) {
+    return E.FREQS.map(function (f) { return '<option value="' + f + '"' + (f === sel ? ' selected' : '') + '>' + FREQ_NAME[f] + '</option>'; }).join('');
+  }
+
+  function makeDraft(start, replacing) {
+    var r = E.deal({ members: state.members, chores: state.chores, weeks: state.weeks, settings: state.settings, start: start });
+    dealAnim = true;
+    return { start: start, items: r.items, replacing: !!replacing };
+  }
+
+  /* ---------- Rendering ---------- */
+  function currentTab() {
+    var t = (location.hash || '#week').slice(1);
+    return ['week', 'family', 'chores', 'rotation', 'setup'].indexOf(t) >= 0 ? t : 'week';
+  }
+
+  function render() {
+    var tab = currentTab();
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (a) {
+      if (a.getAttribute('data-tab') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var html = '';
+    if (!storageOK) {
+      html += '<div class="banner warn" role="alert"><p><strong>Heads up: this browser isn\'t letting Chore Deal save.</strong> ' +
+        'Your changes will be lost when you close the page. This can happen in private browsing mode or when site data is blocked. ' +
+        'Try opening the file in a normal (not private) browser window.</p></div>';
+    }
+    if (state.sample && (tab === 'week' || tab === 'family' || tab === 'chores')) {
+      html += '<div class="banner sample"><p>Sample family and chores shown. Change them on the Family and Chores tabs, or clear everything in Setup.</p>' +
+        '<button class="btn" data-act="ownFamily">Start with my own family</button></div>';
+    }
+    html += ({ week: viewWeek, family: viewFamily, chores: viewChores, rotation: viewRotation, setup: viewSetup })[tab]();
+    main.innerHTML = html;
+    if (tab !== 'week') dealAnim = true;
+    document.getElementById('foot').innerHTML = esc(APP.name) + ' v' + esc(APP.version) + ' · Made by ' + esc(APP.maker);
+  }
+
+  function emptyState(title, text, href, label) {
+    return '<div class="emptystate"><h2>' + title + '</h2><p>' + text + '</p><a class="btn primary" href="' + href + '">' + label + '</a></div>';
+  }
+
+  function viewWeek() {
+    var start = dueStart();
+    var saved = findWeek(start);
+    if (draft && draft.start !== start) draft = null;
+    if (!saved && !draft) {
+      if (!state.members.length) return emptyState('Who\'s in your family?', 'Add the people who share the chores, then Chore Deal deals out the week.', '#family', 'Add your family');
+      if (!state.chores.length) return emptyState('Now add some chores', 'List the jobs that need doing. Chore Deal splits them up fairly each week.', '#chores', 'Add chores');
+      draft = makeDraft(start, false);
+    }
+    var view = draft || saved, isDraft = !!draft;
+    var assigned = view.items.filter(function (it) { return it.memberId; });
+    var doneN = assigned.filter(function (it) { return it.done; }).length;
+    var h = '';
+    if (isDraft) {
+      h += '<div class="bar draft"><div><h2>Draft: ' + range(start) + '</h2><div class="sub">Not saved yet. Reshuffle until it looks right, then lock it in.</div></div>' +
+        '<div class="acts"><button class="btn" data-act="reshuffle">Reshuffle</button>' +
+        (draft.replacing ? '<button class="btn" data-act="keepOld">Keep old list</button>' : '') +
+        '<button class="btn primary" data-act="lock">Lock it in</button></div></div>';
+    } else {
+      h += '<div class="bar"><div><h2>' + range(start) + '</h2><div class="sub" id="doneLine">' + doneN + ' of ' + assigned.length +
+        ' done · next deal on ' + DAYS[state.settings.day] + '</div></div>' +
+        '<div class="acts"><button class="btn" data-act="print">Print</button><button class="btn" data-act="copy">Copy list</button>' +
+        '<button class="btn" data-act="reshuffle">Reshuffle</button></div></div>' +
+        '<div id="copyArea"></div>';
+    }
+    var cols = groupByMember(view.items);
+    h += '<div class="hands' + (dealAnim ? ' deal' : '') + '">';
+    var n = 0;
+    cols.forEach(function (col) {
+      h += '<section class="hand" style="--mrgb:' + col.rgb + '"><div class="hand-head"><span class="dot" aria-hidden="true">' + esc(initial(col.name)) + '</span>' +
+        '<div><h3>' + esc(col.name) + '</h3><div class="cnt">' + plural(col.items.length, 'chore') + '</div></div></div><div class="cards">';
+      if (!col.items.length) h += '<div class="empty-hand">No chores this week.</div>';
+      col.items.forEach(function (p) { h += cardHtml(p[0], p[1], isDraft, n++); });
+      h += '</div></section>';
+    });
+    if (cols.un.length) {
+      h += '<section class="hand unassigned"><div class="hand-head"><span class="dot" aria-hidden="true">?</span><div><h3>Unassigned</h3>' +
+        '<div class="cnt">' + plural(cols.un.length, 'chore') + '</div></div></div>' +
+        '<p class="why">Nobody in the family is old enough for these yet. Change "Who can do it" on the Chores tab, or add someone older.</p><div class="cards">';
+      cols.un.forEach(function (p) { h += cardHtml(p[0], p[1], true, n++, true); });
+      h += '</div></section>';
+    }
+    h += '</div>';
+    dealAnim = false;
+    return h;
+  }
+
+  function groupByMember(items) {
+    var cols = [], byId = {};
+    state.members.forEach(function (m) {
+      byId[m.id] = { name: m.name, rgb: rgb(COLORS[m.c % 8]), items: [] }; cols.push(byId[m.id]);
+    });
+    cols.un = [];
+    items.forEach(function (it, idx) {
+      if (!it.memberId) { cols.un.push([it, idx]); return; }
+      var col = byId[it.memberId];
+      if (!col) { col = byId[it.memberId] = { name: it.who || 'Removed', rgb: '128,128,128', items: [] }; cols.push(col); }
+      col.items.push([it, idx]);
+    });
+    return cols;
+  }
+
+  function cardHtml(it, idx, disabled, n, noBox) {
+    var pip = it.freq.charAt(0).toUpperCase();
+    var inner = '<span class="cbody"><span class="cname">' + esc(it.name) + '</span><span class="freq">' + FREQ_LABEL[it.freq] + '</span>' +
+      (it.repeat ? '<span class="rep">Had this recently: not enough people to rotate it.</span>' : '') + '</span>' +
+      '<span class="pip" aria-hidden="true">' + pip + '</span>';
+    if (noBox) return '<div class="card static f-' + it.freq + '" style="--i:' + n + '">' + inner + '</div>';
+    return '<label class="card f-' + it.freq + (it.done ? ' done' : '') + (disabled ? ' isdraft' : '') + '" style="--i:' + n + '">' +
+      '<input type="checkbox" data-idx="' + idx + '"' + (it.done ? ' checked' : '') + (disabled ? ' disabled' : '') +
+      ' aria-label="Done: ' + esc(it.name) + '"><span class="box" aria-hidden="true"></span>' + inner + '</label>';
+  }
+
+  function viewFamily() {
+    var h = '<h2 class="sec">Family</h2><p class="note">Ages are only used to decide who can do which chores (for example, adults-only jobs). They aren\'t shown anywhere else.</p>';
+    if (state.members.length) {
+      h += '<div class="rows">';
+      state.members.forEach(function (m) {
+        h += '<div class="row member" style="--mrgb:' + rgb(COLORS[m.c % 8]) + '">' +
+          '<span class="dot sm" aria-hidden="true">' + esc(initial(m.name)) + '</span>' +
+          '<input type="text" maxlength="40" value="' + esc(m.name) + '" data-kind="member" data-id="' + esc(m.id) + '" data-f="name" aria-label="Name">' +
+          '<input type="number" min="0" max="120" inputmode="numeric" value="' + m.age + '" data-kind="member" data-id="' + esc(m.id) + '" data-f="age" aria-label="Age of ' + esc(m.name) + '">' +
+          '<span class="tag">' + ageTag(m.age) + '</span>' +
+          '<button class="btn danger m-rm" data-act="removeMember" data-id="' + esc(m.id) + '">Remove</button></div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<p class="note"><strong>No one here yet.</strong> Add the first person below.</p>';
+    }
+    h += '<form class="panel" data-form="member" novalidate><h3>Add person</h3><div class="addform member">' +
+      '<div><label class="fl" for="newName">Name</label><input type="text" id="newName" maxlength="40" autocomplete="off" placeholder="e.g. Sam"></div>' +
+      '<div><label class="fl" for="newAge">Age</label><input type="number" id="newAge" min="0" max="120" inputmode="numeric" placeholder="e.g. 12"></div>' +
+      '<div class="a-btn"><button class="btn primary" type="submit">Add person</button></div></div><p class="formerr" id="memberErr"></p></form>';
+    return h;
+  }
+  function ageTag(age) { return age >= 18 ? 'Adult' : 'Age ' + age; }
+
+  function viewChores() {
+    var h = '<h2 class="sec">Chores</h2>';
+    if (state.chores.length) {
+      h += '<div class="colhead chore" aria-hidden="true"><span>Chore</span><span>How often</span><span>How many</span><span>Who can do it</span><span></span></div><div class="rows">';
+      state.chores.forEach(function (c) {
+        var a = ' data-kind="chore" data-id="' + esc(c.id) + '"';
+        h += '<div class="row chore">' +
+          '<div class="c-name"><input type="text" maxlength="60" value="' + esc(c.name) + '"' + a + ' data-f="name" aria-label="Chore name"></div>' +
+          '<div><span class="mini">How often</span><select' + a + ' data-f="freq" aria-label="How often">' + freqOptions(c.freq) + '</select></div>' +
+          '<div><span class="mini">How many</span><input type="number" min="1" max="20" inputmode="numeric" value="' + c.qty + '"' + a + ' data-f="qty" aria-label="How many"></div>' +
+          '<div><span class="mini">Who can do it</span><select' + a + ' data-f="minAge" aria-label="Who can do it">' + ageOptions(c.minAge) + '</select></div>' +
+          '<div class="c-rm"><button class="btn danger" data-act="removeChore" data-id="' + esc(c.id) + '">Remove</button></div></div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<p class="note"><strong>No chores yet.</strong> Add the first one below.</p>';
+    }
+    h += '<form class="panel" data-form="chore" novalidate><h3>Add chore</h3><div class="addform chore">' +
+      '<div class="a-name"><label class="fl" for="newChore">Chore</label><input type="text" id="newChore" maxlength="60" autocomplete="off" placeholder="e.g. Water the plants"></div>' +
+      '<div><label class="fl" for="newFreq">How often</label><select id="newFreq">' + freqOptions('weekly') + '</select></div>' +
+      '<div><label class="fl" for="newQty">How many</label><input type="number" id="newQty" min="1" max="20" value="1" inputmode="numeric"></div>' +
+      '<div><label class="fl" for="newMin">Who can do it</label><select id="newMin">' + ageOptions(0) + '</select></div>' +
+      '<div class="a-btn"><button class="btn primary" type="submit">Add chore</button></div></div><p class="formerr" id="choreErr"></p></form>' +
+      '<div class="note"><p><strong>How many:</strong> use this when a chore happens in more than one place. With 3 bathrooms, set "Clean bathroom" to 3 and it becomes 3 separate jobs (#1, #2, #3) that can go to different people.</p>' +
+      '<p><strong>Daily chores</strong> are one card that person does every day that week.</p>' +
+      '<p><strong>Monthly chores</strong> are only dealt in the first week of each month.</p></div>';
+    return h;
+  }
+
+  function viewRotation() {
+    var weeks = state.weeks.slice(-6);
+    var h = '<h2 class="sec">Rotation</h2>';
+    if (!weeks.length) {
+      return h + emptyState('No weeks locked in yet', 'Once you lock in a week, you\'ll see here who did what, week by week.', '#week', 'Go to This week');
+    }
+    var rows = {}, list = [];
+    var orderOf = {}; state.chores.forEach(function (c, i) { orderOf[c.id] = i; });
+    weeks.forEach(function (w) {
+      w.items.forEach(function (it) {
+        var k = it.choreId + '|' + it.unit;
+        if (!rows[k]) { rows[k] = { label: it.name, ord: (orderOf[it.choreId] !== undefined ? orderOf[it.choreId] : 900) * 100 + it.unit, seen: list.length, cells: {} }; list.push(rows[k]); }
+        rows[k].label = it.name; // latest name wins
+        rows[k].cells[w.start] = it;
+      });
+    });
+    list.sort(function (a, b) { return (a.ord - b.ord) || (a.seen - b.seen); });
+    h += '<p class="note">The last ' + plural(weeks.length, 'locked week') + '. Scroll sideways on a phone.</p><div class="scroller"><table class="rot"><thead><tr><th scope="col">Chore</th>';
+    weeks.forEach(function (w) { h += '<th scope="col">' + fmtShort(w.start) + '</th>'; });
+    h += '</tr></thead><tbody>';
+    list.forEach(function (r) {
+      h += '<tr><th scope="row">' + esc(r.label) + '</th>';
+      weeks.forEach(function (w) {
+        var it = r.cells[w.start];
+        if (!it) h += '<td></td>';
+        else if (!it.memberId) h += '<td><span class="chip none">Nobody</span></td>';
+        else h += '<td><span class="chip" style="--mrgb:' + memberRgb(it.memberId) + '">' + esc(it.who) + '</span></td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div><h2 class="sec">Chores dealt so far</h2>';
+    var totals = state.members.map(function (m) {
+      var n = 0;
+      state.weeks.forEach(function (w) { w.items.forEach(function (it) { if (it.memberId === m.id) n++; }); });
+      return { m: m, n: n };
+    });
+    var max = Math.max.apply(null, totals.map(function (t) { return t.n; }).concat([1]));
+    h += '<div class="bars">';
+    totals.forEach(function (t) {
+      h += '<div class="barrow" style="--mrgb:' + rgb(COLORS[t.m.c % 8]) + '"><span class="nm">' + esc(t.m.name) + '</span>' +
+        '<span class="track" role="img" aria-label="' + esc(t.m.name) + ': ' + t.n + ' chores"><span class="fill" style="display:block;width:' + Math.round(t.n / max * 100) + '%"></span></span>' +
+        '<span class="n">' + t.n + '</span></div>';
+    });
+    if (!totals.length) h += '<p class="note">Add your family to see totals.</p>';
+    return h + '</div>';
+  }
+
+  function viewSetup() {
+    var s = state.settings;
+    var dayOpts = DAYS.map(function (d, i) { return '<option value="' + i + '"' + (i === s.day ? ' selected' : '') + '>' + d + '</option>'; }).join('');
+    var gapOpts = [2, 3, 4, 5].map(function (g) { return '<option value="' + g + '"' + (g === s.gap ? ' selected' : '') + '>' + g + ' weeks</option>'; }).join('');
+    var h = '<h2 class="sec">Setup</h2><div class="setgrid">' +
+      '<div class="panel"><h3>Dealing</h3>' +
+      '<label class="fl" for="setDay">Deal day</label><select id="setDay" data-kind="setting" data-f="day">' + dayOpts + '</select>' +
+      '<p class="note">Chores are dealt for the 7 days after this day.</p>' +
+      '<label class="fl" for="setGap">Rotation gap</label><select id="setGap" data-kind="setting" data-f="gap">' + gapOpts + '</select>' +
+      '<p class="note">How long before someone may get the same chore again, when there are enough people to rotate it.</p></div>' +
+      '<div class="panel"><h3>Back up and restore</h3>' +
+      '<p class="note">Your chores are saved in this browser, on this computer only. Clearing browser data or switching computers will lose them, so back up now and then.</p>' +
+      '<div class="acts"><button class="btn primary" data-act="backup">Back up my data</button><button class="btn" data-act="restore">Restore from backup</button></div>' +
+      '<div id="restoreMsg">' + restoreMsg() + '</div></div>' +
+      '<div class="panel"><h3>Start over</h3>' +
+      '<p class="note">These can\'t be undone. Back up first if you might want your data later.</p>' +
+      '<div class="acts"><button class="btn danger" data-act="clearHistory" data-label="Clear history">Clear history</button>' +
+      '<button class="btn danger" data-act="eraseAll" data-label="Erase family, chores and history">Erase family, chores and history</button></div>' +
+      '<p class="note" id="setupDone" role="status"></p></div></div>';
+    return h;
+  }
+  function restoreMsg() {
+    if (!pendingRestore) return '';
+    if (pendingRestore.error) return '<p class="formerr" role="alert">' + esc(pendingRestore.error) + '</p>';
+    var d = pendingRestore.data;
+    return '<div class="restore-ok" role="status"><p style="margin:0 0 8px"><strong>This backup has ' + plural(d.members.length, 'person', 'people') + ', ' +
+      plural(d.chores.length, 'chore') + ', ' + plural(d.weeks.length, 'week') + '.</strong> Replace everything here with it?</p>' +
+      '<div class="acts"><button class="btn primary" data-act="restoreYes">Replace my data</button><button class="btn" data-act="restoreNo">Cancel</button></div></div>';
+  }
+
+  /* ---------- Print and copy ---------- */
+  function printSheet(week) {
+    var cols = groupByMember(week.items);
+    var dows = [];
+    for (var i = 0; i < 7; i++) dows.push('SMTWTFS'.charAt(E.parseYmd(E.addDays(week.start, i)).getDay()));
+    var h = '<h1>Chore Deal</h1><div class="pdates">' + esc(range(week.start)) + '</div><div class="pgrid">';
+    function section(name, items) {
+      var s = '<div class="pperson"><h2>' + esc(name) + '</h2>';
+      if (!items.length) s += '<div class="pitem">No chores this week.</div>';
+      items.forEach(function (p) {
+        var it = p[0];
+        s += '<div class="pitem">' + (it.freq === 'daily' ? '' : '<span class="tick"></span>') + '<div class="ptxt"><div><strong>' + esc(it.name) + '</strong> <span class="pf">' + FREQ_LABEL[it.freq] + '</span></div>';
+        if (it.freq === 'daily') s += '<div class="days">' + dows.map(function (l) { return '<span class="day">' + l + '<i></i></span>'; }).join('') + '</div>';
+        s += '</div></div>';
+      });
+      return s + '</div>';
+    }
+    cols.forEach(function (c) { h += section(c.name, c.items); });
+    if (cols.un.length) h += section('Unassigned', cols.un);
+    h += '</div><div class="pfoot">Tick each box when it\'s done.</div>';
+    document.getElementById('printSheet').innerHTML = h;
+  }
+
+  function listText(week) {
+    var cols = groupByMember(week.items);
+    var out = ['Chores for ' + range(week.start)];
+    function add(name, items) {
+      if (!items.length) return;
+      out.push('', name);
+      items.forEach(function (p) { out.push('• ' + p[0].name + ' (' + FREQ_LABEL[p[0].freq].toLowerCase() + ')'); });
+    }
+    cols.forEach(function (c) { add(c.name, c.items); });
+    add('Unassigned', cols.un);
+    return out.join('\n');
+  }
+
+  function showCopyBox(text, copied) {
+    var el = document.getElementById('copyArea');
+    if (!el) return;
+    el.innerHTML = '<div class="panel copybox"><p style="margin:0 0 8px"><strong>' + (copied ? 'Copied! Paste it into your family chat.' : 'Your browser blocked copying. Select the text below and copy it.') +
+      '</strong></p><textarea readonly aria-label="Chore list text">' + esc(text) + '</textarea><div class="acts" style="margin-top:8px"><button class="btn" data-act="closeCopy">Close</button></div></div>';
+    if (!copied) { var ta = el.querySelector('textarea'); ta.focus(); ta.select(); }
+  }
+
+  /* ---------- Actions ---------- */
+  function arm(btn, fn) {
+    var act = btn.getAttribute('data-act');
+    if (btn.classList.contains('armed')) {
+      clearTimeout(armTimers[act]); fn(); return;
+    }
+    btn.classList.add('armed');
+    btn.textContent = 'Tap again to ' + btn.getAttribute('data-label').toLowerCase();
+    armTimers[act] = setTimeout(function () {
+      btn.classList.remove('armed'); btn.textContent = btn.getAttribute('data-label');
+    }, 5000);
+  }
+
+  var actions = {
+    reshuffle: function () { var start = dueStart(); draft = makeDraft(start, !!findWeek(start)); render(); },
+    keepOld: function () { draft = null; render(); },
+    lock: function () {
+      if (!draft) return;
+      var w = { start: draft.start, items: draft.items };
+      state.weeks = state.weeks.filter(function (x) { return x.start !== w.start; });
+      state.weeks.push(w);
+      state.weeks.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+      if (state.weeks.length > E.MAX_WEEKS) state.weeks = state.weeks.slice(-E.MAX_WEEKS);
+      draft = null; save(); render();
+    },
+    print: function () { var w = findWeek(dueStart()); if (w) { printSheet(w); window.print(); } },
+    copy: function () {
+      var w = findWeek(dueStart()); if (!w) return;
+      var text = listText(w);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showCopyBox(text, true); }, function () { showCopyBox(text, false); });
+      } else showCopyBox(text, false);
+    },
+    closeCopy: function () { var el = document.getElementById('copyArea'); if (el) el.innerHTML = ''; },
+    ownFamily: function () { state.members = []; touch(); location.hash = '#family'; render(); },
+    removeMember: function (btn) {
+      var id = btn.getAttribute('data-id');
+      state.members = state.members.filter(function (m) { return m.id !== id; }); touch(); render();
+    },
+    removeChore: function (btn) {
+      var id = btn.getAttribute('data-id');
+      state.chores = state.chores.filter(function (c) { return c.id !== id; }); touch(); render();
+    },
+    backup: function () {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'chore-deal-backup-' + today() + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    },
+    restore: function () { var f = document.getElementById('restoreFile'); f.value = ''; f.click(); },
+    restoreYes: function () {
+      if (!pendingRestore || !pendingRestore.data) return;
+      state = pendingRestore.data; pendingRestore = null; draft = null; save(); render();
+      document.getElementById('setupDone').textContent = 'Backup restored.';
+    },
+    restoreNo: function () { pendingRestore = null; render(); },
+    clearHistory: function (btn) {
+      arm(btn, function () { state.weeks = []; draft = null; save(); render(); document.getElementById('setupDone').textContent = 'History cleared.'; });
+    },
+    eraseAll: function (btn) {
+      arm(btn, function () {
+        state.members = []; state.chores = []; state.weeks = []; touch(); render();
+        document.getElementById('setupDone').textContent = 'Everything erased. Start on the Family tab.';
+      });
+    }
+  };
+
+  main.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn || !actions[btn.getAttribute('data-act')]) return;
+    e.preventDefault();
+    actions[btn.getAttribute('data-act')](btn);
+  });
+
+  main.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var kind = e.target.getAttribute('data-form');
+    if (kind === 'member') {
+      var name = document.getElementById('newName').value.trim().slice(0, 40);
+      var ageV = document.getElementById('newAge').value.trim();
+      var age = parseInt(ageV, 10), err = document.getElementById('memberErr');
+      if (!name) { err.textContent = 'Type a name first.'; document.getElementById('newName').focus(); return; }
+      if (ageV === '' || isNaN(age) || age < 0 || age > 120) { err.textContent = 'Add an age (0 to 120).'; document.getElementById('newAge').focus(); return; }
+      state.members.push({ id: E.uid('m'), name: name, age: age, c: E.nextColor(state.members) });
+      touch(); render(); document.getElementById('newName').focus();
+    } else if (kind === 'chore') {
+      var cname = document.getElementById('newChore').value.trim().slice(0, 60);
+      if (!cname) { document.getElementById('choreErr').textContent = 'Type the chore first.'; document.getElementById('newChore').focus(); return; }
+      var qty = Math.max(1, Math.min(20, parseInt(document.getElementById('newQty').value, 10) || 1));
+      state.chores.push({ id: E.uid('c'), name: cname, freq: document.getElementById('newFreq').value, qty: qty,
+        minAge: parseInt(document.getElementById('newMin').value, 10) || 0 });
+      touch(); render(); document.getElementById('newChore').focus();
+    }
+  });
+
+  main.addEventListener('change', function (e) {
+    var el = e.target;
+    // Ticking a chore done (saved weeks only).
+    if (el.matches('input[type=checkbox][data-idx]')) {
+      var w = findWeek(dueStart());
+      if (!w || draft) { el.checked = false; return; }
+      var it = w.items[+el.getAttribute('data-idx')];
+      if (!it) return;
+      it.done = el.checked; save();
+      el.closest('.card').classList.toggle('done', el.checked);
+      var a = w.items.filter(function (x) { return x.memberId; });
+      var line = document.getElementById('doneLine');
+      if (line) line.textContent = a.filter(function (x) { return x.done; }).length + ' of ' + a.length + ' done · next deal on ' + DAYS[state.settings.day];
+      return;
+    }
+    var kind = el.getAttribute('data-kind'), f = el.getAttribute('data-f'), id = el.getAttribute('data-id');
+    if (kind === 'member') {
+      var m = state.members.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+      if (f === 'name') {
+        var nm = el.value.trim().slice(0, 40);
+        if (!nm) { el.value = m.name; return; }
+        m.name = nm; el.value = nm;
+        el.parentNode.querySelector('.dot').textContent = initial(nm);
+      } else if (f === 'age') {
+        var ag = parseInt(el.value, 10);
+        if (isNaN(ag) || ag < 0 || ag > 120) { el.value = m.age; return; }
+        m.age = ag; el.value = ag;
+        el.parentNode.querySelector('.tag').textContent = ageTag(ag);
+      }
+      touch();
+    } else if (kind === 'chore') {
+      var c = state.chores.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+      if (f === 'name') { var cn = el.value.trim().slice(0, 60); if (!cn) { el.value = c.name; return; } c.name = cn; el.value = cn; }
+      else if (f === 'freq') c.freq = el.value;
+      else if (f === 'qty') { var q = parseInt(el.value, 10); if (isNaN(q) || q < 1) q = 1; if (q > 20) q = 20; c.qty = q; el.value = q; }
+      else if (f === 'minAge') c.minAge = parseInt(el.value, 10) || 0;
+      touch();
+    } else if (kind === 'setting') {
+      var v = parseInt(el.value, 10);
+      if (f === 'day' && v >= 0 && v <= 6) state.settings.day = v;
+      if (f === 'gap' && v >= 2 && v <= 5) state.settings.gap = v;
+      touch();
+    }
+  });
+
+  document.getElementById('restoreFile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data = null;
+      try { data = E.normalize(JSON.parse(reader.result)); } catch (err) { data = null; }
+      pendingRestore = data ? { data: data } : { error: 'That file doesn\'t look like a Chore Deal backup. Nothing was changed.' };
+      var box = document.getElementById('restoreMsg');
+      if (box) box.innerHTML = restoreMsg(); else render();
+    };
+    reader.onerror = function () { pendingRestore = { error: 'Couldn\'t read that file. Nothing was changed.' }; render(); };
+    reader.readAsText(file);
+  });
+
+  window.addEventListener('hashchange', function () { render(); main.focus({ preventScroll: true }); });
+  window.addEventListener('beforeprint', function () {
+    var w = (draft && draft.start === dueStart()) ? draft : findWeek(dueStart());
+    if (w) printSheet(w);
+  });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { state = load(); draft = null; render(); } });
+
+  if (storageOK && !localStorage.getItem(KEY)) save();
+  render();
+})();
+</script>
+</body>
+</html>

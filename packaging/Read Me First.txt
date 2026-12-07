@@ -1,0 +1,30 @@
+CHORE DEAL - Read Me First
+Fair, rotating chores for the whole family.
+==========================================
+
+Thanks for your purchase!
+
+GETTING STARTED (1 minute)
+1. Unzip this folder if you haven't already
+   (Windows: right-click the zip > Extract All. Mac: double-click the zip).
+2. Double-click  ChoreDeal.html  - it opens in your web browser.
+3. Change the sample family on the Family tab, check the chores on the
+   Chores tab, then go to This week and tap "Lock it in".
+
+That's it. No install, no account, no internet needed.
+
+WHAT'S IN THIS FOLDER
+  ChoreDeal.html                 The app. Keep this file somewhere handy.
+  Chore-Deal-Quick-Start.pdf     A short, friendly guide (2 pages).
+  LICENSE-personal-use.txt       What you may and may not do with it.
+  Read Me First.txt              This file.
+
+IMPORTANT: BACK UP NOW AND THEN
+Your chores are saved inside your web browser, on this device only.
+Go to Setup > "Back up my data" every few weeks so nothing is lost.
+
+ON A PHONE
+Email the ChoreDeal.html file to yourself, or put it in iCloud Drive,
+Google Drive, Dropbox or OneDrive, and open it from there.
+
+Need help? Message The Victorian Curator through the shop you bought from.
