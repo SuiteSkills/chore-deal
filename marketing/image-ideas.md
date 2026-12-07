@@ -1,5 +1,9 @@
 # Listing image ideas (Etsy allows up to 10; Gumroad uses a cover plus gallery)
 
+**The 10 images are ready in `marketing\listing-images\`** (`01-hero.png` to `10-what-you-get.png`). Each is 2700 × 2025 px (4:3), which meets Etsy's recommendation of at least 2000 px in both width and height. Upload them in number order. `01-hero.png` is the thumbnail shown in search.
+
+To remake them after changing the app, run `node scripts\make-listing-images.js` (needs Playwright). The plan they follow is below. Image 3 is a mock-up. A real photo of the printout on your fridge would make an even better image 3.
+
 Etsy recommends images at least 2000 px wide, at a 4:3 or square ratio. The screenshots in `marketing\screenshots\` are the raw material. Place them on a soft background (warm white or a pale cobalt) in Canva or a similar tool, and add a short headline to each.
 
 | # | Image | Use this screenshot | Headline |

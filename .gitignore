@@ -7,3 +7,4 @@ package-lock.json
 # Paid-package extras and local build notes: not published
 docs/
 CLAUDE.md
+marketing/listing-images/_src/
