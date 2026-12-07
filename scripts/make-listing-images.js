@@ -1,5 +1,7 @@
-// Makes the 10 Etsy listing images (2700 x 2025, 4:3; Etsy asks for 2000+ px each way) in marketing/listing-images/.
+// Makes the 10 Etsy listing images (2700 x 2025, 4:3; Etsy asks for 2000+ px each way) in marketing/listing-images/,
+// and the Gumroad cover (2560 x 1440) and square thumbnail (1200 x 1200) in marketing/gumroad/.
 // Run from the project folder:  node scripts\make-listing-images.js   (needs: npm install playwright)
+// Add "etsy" or "gumroad" at the end to make just that set.
 // Step 1 takes crisp, high-resolution screenshots of the app with a sample family.
 // Step 2 lays each listing image out as an HTML page and renders it to PNG.
 'use strict';
@@ -242,24 +244,78 @@ ${brand(true)}`,
 ${brand()}`
 };
 
+// ------------------------------------------------------------ Gumroad cover and thumbnail
+// Gumroad asks for a cover of at least 1280 x 720; these render at 2x (2560 x 1440 and 1200 x 1200).
+const gumDir = path.join(root, 'marketing', 'gumroad');
+const chips = (...t) => `<div class="chips">${t.map(x => `<span>${x}</span>`).join('')}</div>`;
+const gumroad = {
+  'gumroad-cover': { w: 1280, h: 720, body: `
+<style>html,body{width:1280px;height:720px}
+body{background:linear-gradient(150deg,${C.cobalt} 0%,#2238a8 100%);color:#fff}
+.t{position:absolute;left:64px;top:96px;width:470px}
+.logo{display:flex;align-items:center;gap:14px;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;opacity:.9;margin-bottom:18px}
+.logo svg{width:44px;height:50px}
+.t h1{font-size:92px;line-height:.98}
+.t .sub{color:rgba(255,255,255,.92);margin-top:18px;font-size:30px}
+.chips{display:grid;grid-template-columns:repeat(2,max-content);gap:12px;margin-top:30px}
+.chips span{font-weight:800;font-size:20px;padding:9px 18px;text-align:center;border-radius:999px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.45)}
+.by{position:absolute;left:64px;bottom:40px;font-weight:700;font-size:20px;color:rgba(255,255,255,.8)}
+.lap{position:absolute;left:560px;top:110px;width:780px}
+.ph{position:absolute;left:1000px;top:250px;width:230px}</style>
+<div class="t"><div class="logo">${logo}Digital download</div><h1>Chore Deal</h1>
+<div class="sub">Fair, rotating chores<br>for the whole family</div>
+${chips('Even split', 'Rotation', 'Age limits', 'Printable chart')}</div>
+<div class="lap">${browser('week-desktop.png', 520)}</div>
+<div class="ph">${phone('week-phone-light.png')}</div>
+<div class="by">from The Victorian Curator</div>` },
+
+  'gumroad-thumbnail': { w: 600, h: 600, body: `
+<style>html,body{width:600px;height:600px}
+body{background:linear-gradient(160deg,${C.cobalt} 0%,#2238a8 100%);color:#fff;text-align:center}
+.t{position:absolute;left:0;right:0;top:42px}
+.t h1{font-size:76px}
+.t .sub{color:rgba(255,255,255,.92);margin-top:8px;font-size:25px}
+.ph{position:absolute;left:50%;top:205px;width:250px;margin-left:-125px}
+.k{position:absolute;top:290px;width:96px;height:132px;border-radius:12px;background:#fff;box-shadow:0 12px 26px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+.k svg{width:52px;height:52px}</style>
+<div class="t"><h1>Chore Deal</h1><div class="sub">Fair, rotating family chores</div></div>
+<div class="k" style="left:56px;transform:rotate(-12deg)"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="${C.tomato}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="k" style="right:56px;transform:rotate(12deg)"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="${C.teal}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="ph">${phone('week-phone-light.png')}</div>` },
+};
+
+async function render(page, body, out) {
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>${baseCss}</style></head><body>${body}</body></html>`;
+  const file = path.join(srcDir, 'slide.html');
+  fs.writeFileSync(file, html);
+  await page.goto('file:///' + file.replace(/\\/g, '/'), { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: out });
+  fs.unlinkSync(file);
+  console.log('  ' + path.relative(root, out));
+}
+
 (async () => {
+  const only = process.argv[2]; // "etsy" or "gumroad" makes just that set
   const browserApp = await chromium.launch();
   console.log('Taking app screenshots...');
   await captureApp(browserApp);
 
-  const page = await browserApp.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2.25 });
-  for (const [name, body] of Object.entries(slides)) {
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<style>${baseCss}</style></head><body>${body}</body></html>`;
-    const file = path.join(srcDir, 'slide.html');
-    fs.writeFileSync(file, html);
-    await page.goto('file:///' + file.replace(/\\/g, '/'), { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: path.join(outDir, name + '.png') });
-    console.log('  ' + name + '.png');
+  if (only !== 'gumroad') {
+    const page = await browserApp.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2.25 });
+    for (const [name, body] of Object.entries(slides)) await render(page, body, path.join(outDir, name + '.png'));
+    await page.close();
   }
-  fs.unlinkSync(path.join(srcDir, 'slide.html'));
+  if (only !== 'etsy') {
+    fs.mkdirSync(gumDir, { recursive: true });
+    for (const [name, g] of Object.entries(gumroad)) {
+      const page = await browserApp.newPage({ viewport: { width: g.w, height: g.h }, deviceScaleFactor: 2 });
+      await render(page, g.body, path.join(gumDir, name + '.png'));
+      await page.close();
+    }
+  }
   await browserApp.close();
-  console.log('Done: marketing\\listing-images\\ (2700 x 2025 each)');
+  console.log('Done.');
 })();
