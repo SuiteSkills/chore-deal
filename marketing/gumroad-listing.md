@@ -50,9 +50,9 @@ Made by The Victorian Curator.
 
 - Product type: **Digital product**
 - Content: upload `dist\Chore-Deal-v1.0.0.zip`
-- Cover image: `marketinggumroadgumroad-cover.png` (2560 × 1440, 16:9; Gumroad asks for at least 1280 × 720). Add the Etsy listing images and the video from `marketinglisting-video` after it as extra cover slides if you like.
-- Thumbnail: `marketinggumroadgumroad-thumbnail.png` (1200 × 1200 square). It shows in Gumroad Discover and buyers' libraries.
-- To remake both after changing the app: `node scriptsmake-listing-images.js gumroad`
+- Cover image: `marketing\gumroad\gumroad-cover.png` (2560 × 1440, 16:9; Gumroad asks for at least 1280 × 720). Add the Etsy listing images and the video from `marketing\listing-video\` after it as extra cover slides if you like.
+- Thumbnail: `marketing\gumroad\gumroad-thumbnail.png` (1200 × 1200 square). It shows in Gumroad Discover and buyers' libraries.
+- To remake both after changing the app: `node scripts\make-listing-images.js gumroad`
 
 ## Gumroad file rules (checked December 2026)
 
