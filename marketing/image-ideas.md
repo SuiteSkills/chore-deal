@@ -4,7 +4,7 @@
 
 To remake them after changing the app, run `node scripts\make-listing-images.js` (needs Playwright). The plan they follow is below. Image 3 is a mock-up. A real photo of the printout on your fridge would make an even better image 3.
 
-Etsy recommends images at least 2000 px wide, at a 4:3 or square ratio. The screenshots in `marketing\screenshots\` are the raw material. Place them on a soft background (warm white or a pale cobalt) in Canva or a similar tool, and add a short headline to each.
+To redo any of them by hand, the screenshots in `marketing\screenshots\` are the raw material. Place them on a soft background (warm white or a pale cobalt) in Canva or a similar tool, and add a short headline to each.
 
 | # | Image | Use this screenshot | Headline |
 |---|---|---|---|
