@@ -1,7 +1,8 @@
 // Makes the 10 Etsy listing images (2700 x 2025, 4:3; Etsy asks for 2000+ px each way) in marketing/listing-images/,
-// and the Gumroad cover (2560 x 1440) and square thumbnail (1200 x 1200) in marketing/gumroad/.
+// the Gumroad cover (2560 x 1440) and square thumbnail (1200 x 1200) in marketing/gumroad/,
+// and a Pinterest pin (2000 x 3000, 2:3) in marketing/pinterest/.
 // Run from the project folder:  node scripts\make-listing-images.js   (needs: npm install playwright)
-// Add "etsy" or "gumroad" at the end to make just that set.
+// Add "etsy", "gumroad" or "pinterest" at the end to make just that set.
 // Step 1 takes crisp, high-resolution screenshots of the app with a sample family.
 // Step 2 lays each listing image out as an HTML page and renders it to PNG.
 'use strict';
@@ -297,22 +298,54 @@ async function render(page, body, out) {
   console.log('  ' + path.relative(root, out));
 }
 
+// ------------------------------------------------------------ Pinterest pin
+// Pinterest's standard pin is 1000 x 1500 (2:3); this renders at 2x (2000 x 3000).
+const pinDir = path.join(root, 'marketing', 'pinterest');
+const pinterest = {
+  'pinterest-pin': { w: 1000, h: 1500, body: `
+<style>html,body{width:1000px;height:1500px}
+body{background:linear-gradient(180deg,${C.cream} 0%,#eef0fb 100%)}
+.t{position:absolute;left:70px;right:70px;top:72px;text-align:center}
+.kick{display:inline-flex;align-items:center;gap:12px;font-family:Fredoka,sans-serif;font-weight:600;font-size:28px;color:${C.tomato};letter-spacing:2px;text-transform:uppercase}
+.kick svg{width:36px;height:40px}
+.t h1{font-size:92px;color:${C.cobalt};margin-top:18px;line-height:1.02}
+.t .sub{font-size:32px;margin-top:20px}
+.paper{position:absolute;left:70px;top:620px;width:430px;background:#fff;padding:22px 20px;transform:rotate(-5deg);box-shadow:0 22px 50px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.08);overflow:hidden}
+.paper img{width:100%;display:block}
+.mag{position:absolute;left:250px;top:590px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a70,${C.tomato} 60%,#a92f18);box-shadow:0 8px 16px rgba(0,0,0,.3);transform:rotate(-5deg)}
+.ph{position:absolute;left:480px;top:500px;width:400px;transform:rotate(3deg)}
+.band{position:absolute;left:0;right:0;bottom:0;height:290px;background:${C.cobalt};color:#fff;text-align:center;padding-top:48px;z-index:2}
+.band .f{display:flex;justify-content:center;gap:34px;font-size:32px;font-weight:800}
+.band .f span::before{content:"✓";margin-right:10px;color:#ffd166}
+.band .d{font-family:Fredoka,sans-serif;font-weight:600;font-size:44px;margin-top:34px}
+.band .by{font-size:24px;font-weight:700;opacity:.85;margin-top:14px}</style>
+<div class="t"><div class="kick">${logo}Family chore chart</div>
+<h1>Fair, rotating chores for the whole family</h1>
+<div class="sub">Deals out the chores evenly, by age.<br>Print a chart for the fridge.</div></div>
+<div class="paper"><img src="print.png"></div><div class="mag"></div>
+<div class="ph">${phone('week-phone-light.png')}</div>
+<div class="band"><div class="f"><span>Even split</span><span>Rotates weekly</span><span>Age limits</span></div>
+<div class="d">Chore Deal · Instant download</div>
+<div class="by">The Victorian Curator · Works on any phone or computer</div></div>` },
+};
+
 (async () => {
-  const only = process.argv[2]; // "etsy" or "gumroad" makes just that set
+  const only = process.argv[2]; // "etsy", "gumroad" or "pinterest" makes just that set
   const browserApp = await chromium.launch();
   console.log('Taking app screenshots...');
   await captureApp(browserApp);
 
-  if (only !== 'gumroad') {
+  if (!only || only === 'etsy') {
     const page = await browserApp.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2.25 });
     for (const [name, body] of Object.entries(slides)) await render(page, body, path.join(outDir, name + '.png'));
     await page.close();
   }
-  if (only !== 'etsy') {
-    fs.mkdirSync(gumDir, { recursive: true });
-    for (const [name, g] of Object.entries(gumroad)) {
+  for (const [set, dir, items] of [['gumroad', gumDir, gumroad], ['pinterest', pinDir, pinterest]]) {
+    if (only && only !== set) continue;
+    fs.mkdirSync(dir, { recursive: true });
+    for (const [name, g] of Object.entries(items)) {
       const page = await browserApp.newPage({ viewport: { width: g.w, height: g.h }, deviceScaleFactor: 2 });
-      await render(page, g.body, path.join(gumDir, name + '.png'));
+      await render(page, g.body, path.join(dir, name + '.png'));
       await page.close();
     }
   }
