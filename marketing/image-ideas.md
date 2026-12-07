@@ -23,4 +23,4 @@ Tips:
 - Keep the first image clean and readable at thumbnail size, since that's what shows in search.
 - Use the app's colors (cobalt #2f4bd8, tomato #e0472b, purple #9a37a8) and the Fredoka font for headlines, so the images match the app.
 - If your shop has a Victorian look, a simple ornamental border on the cover image can tie Chore Deal to The Victorian Curator brand without hiding the screenshots.
-- For a short Etsy listing video (5–15 seconds), screen-record tapping **Reshuffle** so the cards deal in.
+- **Listing video:** `marketinglisting-videochore-deal-etsy.mp4` is ready (12.7 seconds, 1440 × 1080, MP4, no sound). It deals the week, locks it in, ticks two chores off, shows the rotation table, and ends on a title card. Etsy plays listing videos without sound and accepts MP4 files up to 100 MB. To remake it after changing the app, run `node scriptsmake-listing-video.js` (needs Playwright).
