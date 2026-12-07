@@ -268,7 +268,7 @@ body{background:linear-gradient(150deg,${C.cobalt} 0%,#2238a8 100%);color:#fff}
 ${chips('Even split', 'Rotation', 'Age limits', 'Printable chart')}</div>
 <div class="lap">${browser('week-desktop.png', 520)}</div>
 <div class="ph">${phone('week-phone-light.png')}</div>
-<div class="by">from The Victorian Curator</div>` },
+<div class="by">from SuiteSkills</div>` },
 
   'gumroad-thumbnail': { w: 600, h: 600, body: `
 <style>html,body{width:600px;height:600px}
